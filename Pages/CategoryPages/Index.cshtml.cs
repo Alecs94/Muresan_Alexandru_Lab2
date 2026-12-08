@@ -15,9 +15,18 @@ public class IndexModel : PageModel
     }
 
     public IList<Category> Category { get; set; } = default!;
+    public IList<Book> Books { get; set; } = [];
+    public int? SelectedCategoryId { get; set; }
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(int? id)
     {
         Category = await _context.Category.ToListAsync();
+
+        SelectedCategoryId = id;
+
+        Books = await _context.Book
+            .Where(book => book.BookCategories.Any(link => link.CategoryID == id))
+            .Include(book => book.Author)
+            .ToListAsync();
     }
 }
